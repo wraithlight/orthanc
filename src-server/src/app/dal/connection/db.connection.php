@@ -2,7 +2,7 @@
 
 final class DbConnection
 {
-  private static PDO $instance = null;
+  private static ?PDO $instance = null;
 
   public static function GetInstance(): PDO {
     if (self::$instance === null) {
