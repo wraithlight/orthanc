@@ -9,7 +9,7 @@ CREATE TABLE Migration (
     'MIGRATION_START',
     'MIGRATION_END_SUCCESS',
     'MIGRATION_END_FAIL'
-  ),
+  ) NOT NULL,
   `message` TEXT,
   `createdAtUtc` DATETIME(2),
   PRIMARY KEY (id)
