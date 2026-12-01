@@ -4,6 +4,7 @@ import { EOL } from "os";
 
 const FOLDER_TABLES = join("src", "tables");
 const FOLDER_KEYS = join("src", "keys");
+const FOLDER_DATA = join("src", "data");
 const FOLDER_MIGRATIONS = join("src", "migrations");
 
 const FOLDER_OUTPUT_DATABASE = join("dist-database");
@@ -17,6 +18,7 @@ const FOLDER_OUTPUT_MIGRATIONS = join("dist-migrations");
 const dbContent = [
   FOLDER_TABLES,
   FOLDER_KEYS,
+  FOLDER_DATA,
 ]
   .map(m => readdirSync(m).map(o => join(m, o)))
   .flat()
