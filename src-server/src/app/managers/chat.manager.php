@@ -29,7 +29,7 @@ class ChatManager
 
   public function sendMessage(
     string $message
-  ): void {
+  ): PostSendChatResponsePayload {
     $this->_chatMessageService->addMessage([
       "payload" => [
         'sender' => $this->_sessionService->getPlayerName(),
@@ -38,6 +38,7 @@ class ChatManager
       ],
       $this->_sessionService->getGameMode()->value,
     );
+    return PostSendChatResponsePayload::withPayload();
   }
 
   public function sendSystemMessage(
@@ -66,11 +67,7 @@ class ChatManager
     $members = $this->_chatMembersService->getActiveMembers($this->_sessionService->getGameMode()->value);
     $messages = $this->_chatMessageService->getMessagesSince($lastMessageId, $this->_sessionService->getGameMode()->value);
 
-    $result = new GetPollChatResponsePayload();
-    $result->messages = $messages;
-    $result->members = $members;
-
-    return $result;
+    return GetPollChatResponsePayload::withPayload($members, $messages);
   }
 
 }
