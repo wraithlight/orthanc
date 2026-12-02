@@ -15,9 +15,9 @@ class ChatController
   {
     $this->_sessionManager->authenticate();
 
-    $this->_chatManager->sendMessage($body->message);
+    $result = $this->_chatManager->sendMessage($body->message);
 
-    echo json_encode(createSuccessResponse(new PostSendChatResponsePayload()));
+    echo json_encode(createSuccessResponse($result));
   }
 
   public function getMessages()
