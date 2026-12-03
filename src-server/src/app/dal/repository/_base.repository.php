@@ -4,16 +4,62 @@ abstract class BaseRepository
 {
   protected PDO $_dbConnection;
   protected string $_tableName;
+  protected string $_className;
 
   public function __construct(
     PDO $connection,
-    string $tableName
+    string $tableName,
+    string $className
   ) {
     $this->_dbConnection = $connection;
     $this->_tableName = $tableName;
+    $this->_className = $className;
   }
 
-  protected function buildCreateQuery(
+  protected function findByIdCore(
+    string $id,
+  ): ?object {
+    $tableName = $this->_tableName;
+    $query = "SELECT * FROM $tableName WHERE id = '$id'";
+    $stmt = $this->_dbConnection->query($query);
+    $stmt->setFetchMode(PDO::FETCH_CLASS, $this->_className);
+    return $stmt->fetch();
+  }
+
+  protected function list(): array {
+    $tableName = $this->_tableName;
+    $query = "SELECT * FROM $tableName";
+    $stmt = $this->_dbConnection->query($query);
+    $stmt->setFetchMode(PDO::FETCH_CLASS, $this->_className);
+    return $stmt->fetchAll();
+  }
+
+  protected function create(
+    object $object,
+    array $ignoreProperties = []
+  ): object {
+    $tableName = $this->_tableName;
+    $createData = $this->buildCreateQuery($object, $ignoreProperties);
+    $query = "INSERT INTO $tableName " . $createData['query'];
+    $stmt = $this->_dbConnection->prepare($query);
+    $stmt->execute($createData['params']);
+    return $this->findByIdCore($object->id);
+  }
+
+  protected function update(
+    string $id,
+    object $object,
+    array $ignoreProperties = []
+  ): object {
+    $tableName = $this->_tableName;
+    $updateData = $this->buildUpdateQuery($object, $ignoreProperties);
+    $query = "UPDATE $tableName " . $updateData['query'] . " WHERE id = '$id'";
+    $stmt = $this->_dbConnection->prepare($query);
+    $stmt->execute($updateData['params']);
+    return $this->findByIdCore($id);
+  }
+
+  private function buildCreateQuery(
     object $object,
     array $ignoreProperties = []
   ) {
@@ -43,7 +89,7 @@ abstract class BaseRepository
     ];
   }
 
-  protected function buildUpdateQuery(
+  private function buildUpdateQuery(
     object $object,
     array $ignoreProperties = []
   ) {
