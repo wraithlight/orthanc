@@ -5,7 +5,7 @@ class MigrationRepository extends BaseRepository {
   public function __construct() {
     parent::__construct(
       DbConnection::getInstance(),
-      'migrations',
+      'Migration',
       MigrationDbo::class
     );
   }
