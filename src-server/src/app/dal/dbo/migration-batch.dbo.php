@@ -1,10 +1,15 @@
 <?php
 
+enum MigrationBatchEndStatus: string {
+  case SUCCESS = 'SUCCESS';
+  case FAIL = 'FAIL';
+}
+
 class MigrationBatchDbo {
   public string $id;
   public string $fromVersion;
   public string $toVersion;
-  public string $endStatus;
+  public MigrationBatchEndStatus $endStatus;
   public DateTime $createdAtUtc;
   public ?DateTime $updatedAtUtc;
   public string $createdById;
@@ -13,7 +18,7 @@ class MigrationBatchDbo {
     string $id,
     string $fromVersion,
     string $toVersion,
-    string $endStatus,
+    MigrationBatchEndStatus $endStatus,
     DateTime $createdAtUtc,
     ?DateTime $updatedAtUtc,
     string $createdById,
