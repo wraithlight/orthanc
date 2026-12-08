@@ -22,18 +22,11 @@ class MigrationRepository extends BaseRepository {
     return $this->findByIdCore($id);
   }
 
-  public function updateMigration(
-    string $id,
-    MigrationDbo $migration
-  ): MigrationDbo {
-    return $this->update($id, $migration, ['id']);
-  }
-
   /**
    * @return MigrationDbo[]
    */
-  public function listMigrations(): array {
-    return $this->list();
+  public function listMigrationsByBatchId(string $batchId): array {
+    return $this->list(['batchId' => $batchId]);
   }
 
 }
