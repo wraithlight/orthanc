@@ -26,11 +26,28 @@ abstract class BaseRepository
     return $stmt->fetch();
   }
 
-  protected function list(): array {
+  protected function list(array $filters = []): array {
     $tableName = $this->_tableName;
     $query = "SELECT * FROM $tableName";
-    $stmt = $this->_dbConnection->query($query);
+
+    $conditions = [];
+    foreach ($filters as $column => $value) {
+      $conditions[] = "$column = :$column";
+    }
+
+    if ($conditions) {
+      $query .= ' WHERE ' . implode(' AND ', $conditions);
+    }
+
+    $stmt = $this->_dbConnection->prepare($query);
+
+    foreach ($filters as $column => $value) {
+      $stmt->bindValue(":$column", $value);
+    }
+
+    $stmt->execute();
     $stmt->setFetchMode(PDO::FETCH_CLASS, $this->_className);
+
     return $stmt->fetchAll();
   }
 
