@@ -9,7 +9,7 @@ class MigrationBatchDbo {
   public string $id;
   public string $fromVersion;
   public string $toVersion;
-  public MigrationBatchEndStatus $endStatus;
+  public ?MigrationBatchEndStatus $endStatus;
   public DateTime $createdAtUtc;
   public ?DateTime $updatedAtUtc;
   public string $createdById;
@@ -18,7 +18,7 @@ class MigrationBatchDbo {
     string $id,
     string $fromVersion,
     string $toVersion,
-    MigrationBatchEndStatus $endStatus,
+    ?MigrationBatchEndStatus $endStatus,
     DateTime $createdAtUtc,
     ?DateTime $updatedAtUtc,
     string $createdById,
