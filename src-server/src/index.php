@@ -90,6 +90,7 @@ require_once("./app/services/player.service.php");
 require_once("./app/services/session.service.php");
 require_once("./app/services/user-interactions.service.php");
 require_once("./app/services/migration.service.php");
+require_once("./app/services/migration-batch.service.php");
 
 require_once("./app/mappers/_base.mapper.php");
 require_once("./app/mappers/hall-of-fame.mapper.php");
