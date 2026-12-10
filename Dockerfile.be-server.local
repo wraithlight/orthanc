@@ -16,6 +16,8 @@ RUN yarn --immutable
 RUN yarn build:local
 
 FROM php:8.1.0-apache AS runner
+RUN docker-php-ext-install pdo_mysql
+
 COPY --from=install /temp/dist /var/www/html
 COPY src-server/src /var/www/html
 COPY src-server/game-data /var/www/game-data

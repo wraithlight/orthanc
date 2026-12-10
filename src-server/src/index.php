@@ -73,6 +73,14 @@ require_once("./app/states/player.state.php");
 require_once("./app/states/session.state.php");
 require_once("./app/states/user-interactions.state.php");
 
+require_once("./app/dal/dbo/migration.dbo.php");
+require_once("./app/dal/dbo/migration-batch.dbo.php");
+
+require_once("./app/dal/connection/db.connection.php");
+require_once("./app/dal/repository/_base.repository.php");
+require_once("./app/dal/repository/migration.repository.php");
+require_once("./app/dal/repository/migration-batch.repository.php");
+
 require_once("./app/services/device.service.php");
 require_once("./app/services/feedback-events.service.php");
 require_once("./app/services/items.service.php");
@@ -81,6 +89,9 @@ require_once("./app/services/player-location.service.php");
 require_once("./app/services/player.service.php");
 require_once("./app/services/session.service.php");
 require_once("./app/services/user-interactions.service.php");
+require_once("./app/services/migration.service.php");
+require_once("./app/services/migration-batch.service.php");
+require_once("./app/services/database.service.php");
 
 require_once("./app/mappers/_base.mapper.php");
 require_once("./app/mappers/hall-of-fame.mapper.php");
@@ -94,6 +105,7 @@ require_once("./app/managers/swadoc.manager.php");
 require_once("./app/managers/hall-of-fame.manager.php");
 require_once("./app/managers/configuration.manager.php");
 require_once("./app/managers/localization.manager.php");
+require_once("./app/managers/database.manager.php");
 
 require_once("./app/dal-generated/dtos/response/get-poll-chat.model.php");
 require_once("./app/dal-generated/dtos/response/post-send-chat.model.php");
@@ -103,11 +115,15 @@ require_once("./app/dal-generated/dtos/response/post-game-action.model.php");
 require_once("./app/dal-generated/dtos/response/get-hall-of-fame.model.php");
 require_once("./app/dal-generated/dtos/response/get-localization-locale.model.php");
 require_once("./app/dal-generated/dtos/response/post-login-guest.model.php");
+require_once("./app/dal-generated/dtos/response/post-database-deploy.model.php");
+require_once("./app/dal-generated/dtos/response/post-database-migrate.model.php");
 
 require_once("./app/dal-generated/dtos/request/post-generate-character.model.php");
 require_once("./app/dal-generated/dtos/request/post-game-action.model.php");
 require_once("./app/dal-generated/dtos/request/post-send-chat.model.php");
 require_once("./app/dal-generated/dtos/request/post-login-guest.model.php");
+require_once("./app/dal-generated/dtos/request/post-database-deploy.model.php");
+require_once("./app/dal-generated/dtos/request/post-database-migrate.model.php");
 
 require_once("./app/dal-generated/paths/post-login-guest.path.const.php");
 require_once("./app/dal-generated/paths/post-generate-character.path.const.php");
@@ -118,6 +134,8 @@ require_once("./app/dal-generated/paths/get-configuration.path.const.php");
 require_once("./app/dal-generated/paths/get-localization-locale.path.const.php");
 require_once("./app/dal-generated/paths/get-poll-chat.path.const.php");
 require_once("./app/dal-generated/paths/post-send-chat.path.const.php");
+require_once("./app/dal-generated/paths/post-database-deploy.path.const.php");
+require_once("./app/dal-generated/paths/post-database-migrate.path.const.php");
 
 require_once("./app/controllers/login.controller.php");
 require_once("./app/controllers/character-creation.controller.php");
@@ -127,6 +145,7 @@ require_once("./app/controllers/swadoc.controller.php");
 require_once("./app/controllers/hall-of-fame.controller.php");
 require_once("./app/controllers/configuration.controller.php");
 require_once("./app/controllers/localization.controller.php");
+require_once("./app/controllers/database.controller.php");
 
 $isSwadocEnabled = getenv("SWAGGER_ENABLED");
 
@@ -189,6 +208,9 @@ $configurationControllerFactory = function() {
 $localizationControllerFactory = function() {
   return new LocalizationController();
 };
+$databaseControllerFactory = function() {
+  return new DatabaseController();
+};
 
 Wrapper::RegisterPath("POST", API_POST_LOGIN_GUEST_PATH, $loginControllerFactory, "loginGuest");
 Wrapper::RegisterPath("POST", API_POST_GENERATE_CHARACTER_PATH, $characterCreationControllerFactory, "generate");
@@ -199,6 +221,8 @@ Wrapper::RegisterPath("POST", API_POST_GAME_ACTION_PATH, $gameControllerFactory,
 Wrapper::RegisterPath("GET", API_GET_HALL_OF_FAME_PATH, $hallOfFameControllerFactory, "getRecords");
 Wrapper::RegisterPath("GET", API_GET_CONFIGURATION_PATH, $configurationControllerFactory, "getConfiguration");
 Wrapper::RegisterPath("GET", API_GET_LOCALIZATION_LOCALE_PATH, $localizationControllerFactory, "getLocalization");
+Wrapper::RegisterPath("POST", API_POST_DATABASE_DEPLOY_PATH, $databaseControllerFactory, "deploy");
+Wrapper::RegisterPath("POST", API_POST_DATABASE_MIGRATE_PATH, $databaseControllerFactory, "migrate");
 strtolower($isSwadocEnabled) === "true" && Wrapper::RegisterPath("GET", "/api/v1/swadoc", $swadocControllerFactory, "getSwadoc");
 
 Wrapper::Listen(true);
