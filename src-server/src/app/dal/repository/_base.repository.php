@@ -26,6 +26,44 @@ abstract class BaseRepository
     return $stmt->fetch();
   }
 
+  public function find(
+    array $filters = [],
+    array $orderBy = [],
+    int $limit = 1
+  ): ?object {
+    $tableName = $this->_tableName;
+    $query = "SELECT * FROM $tableName";
+
+    $conditions = [];
+    foreach ($filters as $column => $value) {
+      $conditions[] = "$column = :$column";
+    }
+
+    if ($conditions) {
+      $query .= ' WHERE ' . implode(' AND ', $conditions);
+    }
+
+    if ($orderBy) {
+      $orderParts = [];
+      foreach ($orderBy as $column => $direction) {
+        $orderParts[] = "$column $direction";
+      }
+      $query .= ' ORDER BY ' . implode(', ', $orderParts);
+    }
+
+    if ($limit) {
+      $query .= " LIMIT $limit";
+    }
+
+    $stmt = $this->_dbConnection->prepare($query);
+    foreach ($filters as $column => $value) {
+      $stmt->bindValue(":$column", $value);
+    }
+    $stmt->execute();
+    $stmt->setFetchMode(PDO::FETCH_CLASS, $this->_className);
+    return $stmt->fetch();
+  }
+
   protected function list(array $filters = []): array {
     $tableName = $this->_tableName;
     $query = "SELECT * FROM $tableName";
