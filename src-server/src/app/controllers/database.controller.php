@@ -10,8 +10,19 @@ class DatabaseController
     $this->_databaseManager = new DatabaseManager();
   }
 
-  public function deploy(PostDatabaseDeployRequest $body)
-  {
+  public function deploy(
+    PostDatabaseDeployRequest $body
+  ): void {
+    $databaseToken = getHeaderValue(HeaderNames::XOrthancRequestId->value, "");
+    $validDatabaseTokens = explode(',', getenv('DATABASE_TOKENS'));
+    if (!isGuid($databaseToken)) {
+      echo json_encode(createFailResponse(ErrorCode::ERROR_0400_H, 'TOKEN_FORMAT'));
+    }
+
+    if (!in_array($databaseToken, $validDatabaseTokens)) {
+      echo json_encode(createFailResponse(ErrorCode::ERROR_0403, 'TOKEN_INVALID'));
+    }
+
     $result = $this->_databaseManager->deploy();
     echo json_encode(createSuccessResponse($result));
   }
