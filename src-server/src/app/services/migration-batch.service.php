@@ -30,6 +30,10 @@ class MigrationBatchService {
     return $this->_migrationBatchRepository->findMigrationBatchById($id);
   }
 
+  public function getLatestMigrationBatch(): ?MigrationBatchDbo {
+    return $this->_migrationBatchRepository->findLatestMigrationBatch();
+  }
+
   /**
    * @return MigrationBatchDbo[]
    */
