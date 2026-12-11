@@ -3,6 +3,8 @@
 enum MigrationBatchEndStatus: string {
   case SUCCESS = 'SUCCESS';
   case FAIL = 'FAIL';
+  case ROLLBACK_SUCCESS = 'ROLLBACK_SUCCESS';
+  case ROLLBACK_FAIL = 'ROLLBACK_FAIL';
 }
 
 class MigrationBatchDbo {
