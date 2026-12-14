@@ -83,6 +83,7 @@ require_once("./app/dal/repository/_base.repository.php");
 require_once("./app/dal/repository/migration.repository.php");
 require_once("./app/dal/repository/migration-batch.repository.php");
 
+require_once("./app/services/datetime.service.php");
 require_once("./app/services/device.service.php");
 require_once("./app/services/feedback-events.service.php");
 require_once("./app/services/items.service.php");
