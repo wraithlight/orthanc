@@ -44,7 +44,7 @@ jobs:
         run: |
           set -e
 
-          REF="${GITHUB_REF#refs/heads/}"
+          REF="${{ github.ref_name }}"
           TARGET_ENV="${{ github.event.inputs.target_env }}"
 
           if [[ ("$TARGET_ENV" == "PROD" || "$TARGET_ENV" == "CANARY") && "$REF" != release/* ]]; then
@@ -54,7 +54,7 @@ jobs:
 
       - name: Set deployment environment
         run: |
-          echo "TARGET_BRANCH=$(git rev-parse --abbrev-ref HEAD)" >> $GITHUB_ENV
+          echo "TARGET_BRANCH=${{ github.ref_name }}" >> $GITHUB_ENV
           if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
             echo "DEPLOY_ENV=DEV" >> $GITHUB_ENV
             echo "DEPLOY_BE=true" >> $GITHUB_ENV

@@ -17,7 +17,7 @@ jobs:
         run: |
           set -e
 
-          REF="${GITHUB_REF#refs/heads/}"
+          REF="${{ github.event.client_payload.target_branch }}"
           TARGET_ENV="${{ github.event.client_payload.env }}"
 
           if [[ ("$TARGET_ENV" == "PROD" || "$TARGET_ENV" == "CANARY") && "$REF" != release/* ]]; then
