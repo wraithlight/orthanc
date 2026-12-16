@@ -1,7 +1,14 @@
 :root {
+  // color palette
+  // use https://colornamer.robertcooper.me/ to name the colors
+  --palette-black: #000000;
+  --palette-orange: #FFA500;
+  --palette-white: #FFFFFF;
+  --palette-red: #FF0000;
+
   // color
-  --color-primary: #ffa500;
-  --color-surface: #000000;
+  --color-primary: var(--palette-orange);
+  --color-surface: var(--palette-black);
 
   // spacing
   --spacing-00: 00px;
@@ -17,6 +24,7 @@
   --spacing-22: 22px;
   --spacing-24: 24px;
 
+  // bordering
   --border-0px5-primary-solid: solid 0.5px var(--color-primary);
   --border-1px0-primary-solid: solid 001px var(--color-primary);
   --border-2px0-primary-solid: solid 002px var(--color-primary);
