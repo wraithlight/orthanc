@@ -15,43 +15,44 @@ class ConfigurationManager
     $versionInfo = $this->_versionService->getVersion();
     $configuration = $this->_configurationService->getConfiguration();
 
-    $featureStatesLoginScreenLanguageSwitchDefault = new GetConfigurationResponsePayloadFeatureStatesLoginScreenLanguageSwitchDefault();
-    $featureStatesLoginScreenLanguageSwitchDefaultRaw = $configuration->featureStates['loginScreenLanguageSwitchDefault'];
-    $featureStatesLoginScreenLanguageSwitchDefault->value = $featureStatesLoginScreenLanguageSwitchDefaultRaw['value'];
-    $featureStatesLoginScreenLanguageSwitchDefault->type = GetConfigurationResponsePayloadFeatureStatesLoginScreenLanguageSwitchDefaultType::from($featureStatesLoginScreenLanguageSwitchDefaultRaw['type']);
-    
-    $featureStatesApplicationDefaultLanguageDefault = new GetConfigurationResponsePayloadFeatureStatesApplicationDefaultLanguageDefault();
-    $featureStatesApplicationDefaultLanguageDefaultRaw = $configuration->featureStates['applicationDefaultLanguageDefault'];
-    $featureStatesApplicationDefaultLanguageDefault->value = GetConfigurationResponsePayloadFeatureStatesApplicationDefaultLanguageDefaultValue::from($featureStatesApplicationDefaultLanguageDefaultRaw['value']);
-    $featureStatesApplicationDefaultLanguageDefault->type = GetConfigurationResponsePayloadFeatureStatesApplicationDefaultLanguageDefaultType::from($featureStatesApplicationDefaultLanguageDefaultRaw['type']);
+    $featureStatesLoginScreenLanguageSwitchDefault = GetConfigurationResponsePayloadFeatureStatesLoginScreenLanguageSwitchDefault::withPayload(
+      GetConfigurationResponsePayloadFeatureStatesLoginScreenLanguageSwitchDefaultType::from($configuration->featureStates['loginScreenLanguageSwitchDefault']['type']),
+      $configuration->featureStates['loginScreenLanguageSwitchDefault']['value']
+    );
 
-    $featureStatesLoginScreenLanguageSwitchEnabled = new GetConfigurationResponsePayloadFeatureStatesLoginScreenLanguageSwitchEnabled();
-    $featureStatesLoginScreenLanguageSwitchEnabledRaw = $configuration->featureStates['loginScreenLanguageSwitchEnabled'];
-    $featureStatesLoginScreenLanguageSwitchEnabled->value = GetConfigurationResponsePayloadFeatureStatesLoginScreenLanguageSwitchEnabledValue::from($featureStatesLoginScreenLanguageSwitchEnabledRaw['value']);
-    $featureStatesLoginScreenLanguageSwitchEnabled->type = GetConfigurationResponsePayloadFeatureStatesLoginScreenLanguageSwitchEnabledType::from($featureStatesLoginScreenLanguageSwitchEnabledRaw['type']);
+    $featureStatesApplicationDefaultLanguageDefault = GetConfigurationResponsePayloadFeatureStatesApplicationDefaultLanguageDefault::withPayload(
+      GetConfigurationResponsePayloadFeatureStatesApplicationDefaultLanguageDefaultType::from($configuration->featureStates['applicationDefaultLanguageDefault']['type']),
+      GetConfigurationResponsePayloadFeatureStatesApplicationDefaultLanguageDefaultValue::from($configuration->featureStates['applicationDefaultLanguageDefault']['value'])
+    );
 
-    $featureStatesLoginScreenModeScreenDefault = new GetConfigurationResponsePayloadFeatureStatesLoginScreenModeScreenDefault();
-    $featureStatesLoginScreenModeScreenDefaultRaw = $configuration->featureStates['loginScreenModeScreenDefault'];
-    $featureStatesLoginScreenModeScreenDefault->value = $featureStatesLoginScreenModeScreenDefaultRaw['value'];
-    $featureStatesLoginScreenModeScreenDefault->type = GetConfigurationResponsePayloadFeatureStatesLoginScreenModeScreenDefaultType::from($featureStatesLoginScreenModeScreenDefaultRaw['type']);
+    $featureStatesLoginScreenLanguageSwitchEnabled = GetConfigurationResponsePayloadFeatureStatesLoginScreenLanguageSwitchEnabled::withPayload(
+      GetConfigurationResponsePayloadFeatureStatesLoginScreenLanguageSwitchEnabledType::from($configuration->featureStates['loginScreenLanguageSwitchEnabled']['type']),
+      GetConfigurationResponsePayloadFeatureStatesLoginScreenLanguageSwitchEnabledValue::from($configuration->featureStates['loginScreenLanguageSwitchEnabled']['value'])
+    );
 
-    $featureStatesLoginScreenModeScreenEnabled = new GetConfigurationResponsePayloadFeatureStatesLoginScreenModeScreenEnabled();
-    $featureStatesLoginScreenModeScreenEnabledRaw = $configuration->featureStates['loginScreenModeScreenEnabled'];
-    $featureStatesLoginScreenModeScreenEnabled->value = GetConfigurationResponsePayloadFeatureStatesLoginScreenModeScreenEnabledValue::from($featureStatesLoginScreenModeScreenEnabledRaw['value']);
-    $featureStatesLoginScreenModeScreenEnabled->type = GetConfigurationResponsePayloadFeatureStatesLoginScreenModeScreenEnabledType::from($featureStatesLoginScreenModeScreenEnabledRaw['type']);
+    $featureStatesLoginScreenModeScreenDefault = GetConfigurationResponsePayloadFeatureStatesLoginScreenModeScreenDefault::withPayload(
+      GetConfigurationResponsePayloadFeatureStatesLoginScreenModeScreenDefaultType::from($configuration->featureStates['loginScreenModeScreenDefault']['type']),
+      $configuration->featureStates['loginScreenModeScreenDefault']['value']
+    );
 
+    $featureStatesLoginScreenModeScreenEnabled = GetConfigurationResponsePayloadFeatureStatesLoginScreenModeScreenEnabled::withPayload(
+      GetConfigurationResponsePayloadFeatureStatesLoginScreenModeScreenEnabledType::from($configuration->featureStates['loginScreenModeScreenEnabled']['type']),
+      GetConfigurationResponsePayloadFeatureStatesLoginScreenModeScreenEnabledValue::from($configuration->featureStates['loginScreenModeScreenEnabled']['value'])
+    );
 
-    $featureStatesResult = new GetConfigurationResponsePayloadFeatureStates();
-    $featureStatesResult->loginScreenLanguageSwitchDefault = $featureStatesLoginScreenLanguageSwitchDefault;
-    $featureStatesResult->applicationDefaultLanguageDefault = $featureStatesApplicationDefaultLanguageDefault;
-    $featureStatesResult->loginScreenLanguageSwitchEnabled = $featureStatesLoginScreenLanguageSwitchEnabled;
-    $featureStatesResult->loginScreenModeScreenDefault = $featureStatesLoginScreenModeScreenDefault;
-    $featureStatesResult->loginScreenModeScreenEnabled = $featureStatesLoginScreenModeScreenEnabled;
+    $featureStatesResult = GetConfigurationResponsePayloadFeatureStates::withPayload(
+      $featureStatesApplicationDefaultLanguageDefault,
+      $featureStatesLoginScreenLanguageSwitchDefault,
+      $featureStatesLoginScreenLanguageSwitchEnabled,
+      $featureStatesLoginScreenModeScreenDefault,
+      $featureStatesLoginScreenModeScreenEnabled
+    );
 
-    $result = new GetConfigurationResponsePayload();
-    $result->availableLocales = $configuration->availableLocales;
-    $result->featureStates = $featureStatesResult;
-    $result->version = $versionInfo->version;
+    $result = GetConfigurationResponsePayload::withPayload(
+      $configuration->availableLocales,
+      $featureStatesResult,
+      $versionInfo->version
+    );
 
     return $result;
   }
