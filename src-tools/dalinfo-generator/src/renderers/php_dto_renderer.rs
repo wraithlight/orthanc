@@ -180,6 +180,17 @@ impl PhpDTORenderer {
       }
       out.push_str(&format!("  public {} ${};\n", property.php_type, property.name));
     }
+    out.push_str("\n  public static function withPayload(\n");
+    for property in &class.properties {
+      out.push_str(&format!("    {} ${},\n", property.php_type, property.name));
+    }
+    out.push_str(&format!("  ): {} {{\n", class.name));
+    out.push_str("    $instance = new self();\n");
+    for property in &class.properties {
+      out.push_str(&format!("    $instance->{} = ${};\n", property.name, property.name));
+    }
+    out.push_str("    return $instance;\n");
+    out.push_str("  }\n");
 
     out.push_str("}\n");
     out
