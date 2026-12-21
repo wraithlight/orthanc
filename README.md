@@ -52,6 +52,32 @@ open localhost:3000                                     # open the app in your b
 
 ```
 
+#### with docker-compose
+
+Or you can use Docker Compose to run both BE and DB, so you have to run only the FE separately.
+```sh
+
+cd orthanc                                              # navigate to the repo
+docker compose up -d                                    # start both BE and DB in the background
+cd src-frontend-app-web                                 # navigate to frontend folder
+yarn                                                    # install dependencies via yarn
+yarn dev                                                # start dev mode via yarn
+open localhost:3000                                     # open the app in your browser
+
+```
+
+If you need PHPMyAdmin as well:
+```sh
+
+cd orthanc                                              # navigate to the repo
+docker compose --profile tools up -d                    # start both BE and DB in the background
+cd src-frontend-app-web                                 # navigate to frontend folder
+yarn                                                    # install dependencies via yarn
+yarn dev                                                # start dev mode via yarn
+open localhost:3000                                     # open the app in your browser
+
+```
+
 **Production-like mode**
 ```sh
 
@@ -161,6 +187,7 @@ The following technologies are used during the development of this game:
 * Composer
 * CSS
 * Docker
+* Docker Compose
 * HTML
 * HTML Canvas with Typescript
 * mySQL
