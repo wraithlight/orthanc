@@ -8,7 +8,6 @@ require_once("./phpapi/api.php");
 
 // TODO: Move these to `domain` folder. (domain/enum).
 require_once("./app/enums/game-state.enum.php");
-require_once("./app/enums/movement-direction.enum.php");
 
 // TODO: Cleanup range start.
 

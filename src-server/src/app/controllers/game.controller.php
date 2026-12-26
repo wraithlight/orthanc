@@ -323,7 +323,7 @@ class GameController
           "right" => $this->getBorderType($maze->getTile($centerX + $x, $centerY + $y), $maze->getTile($centerX + $x + 1, $centerY + $y - 0)),
           "bottom" => $this->getBorderType($maze->getTile($centerX + $x, $centerY + $y), $maze->getTile($centerX + $x - 0, $centerY + $y + 1)),
           "left" => $this->getBorderType($maze->getTile($centerX + $x, $centerY + $y), $maze->getTile($centerX + $x - 1, $centerY + $y - 0)),
-          "occupiedBy" => ($x === 0 && $y === 0) ? (object) ["key" => "CHARACTER"] : $this->getNPCsOnTile($centerX + $x, $centerY + $y),
+          "occupiedBy" => ($x === 0 && $y === 0) ? (object) ["key" => PostGameActionResponsePayloadMapStateItemOccupiedByKey::Character->value] : $this->getNPCsOnTile($centerX + $x, $centerY + $y),
           "containsItems" => $this->getItemsOnTile($centerX + $x, $centerY + $y),
           "x" => $centerX + $x,
           "y" => $centerY + $y
@@ -345,7 +345,7 @@ class GameController
     );
 
     foreach ($visibleItems as $item) {
-      $feedbackEventsService->addEvent("ITEM_SEE", $item->visibleLabel);
+      $feedbackEventsService->addEvent(PostGameActionResponsePayloadEventsItemKey::ItemSee->value, $item->visibleLabel);
     }
 
     return $feedbackEventsService->getEvents();
@@ -356,12 +356,12 @@ class GameController
     $targetTile
   ): string {
     if ($currentTile === "#")
-      return "TILE_OPEN";
+      return PostGameActionResponsePayloadMapStateItemBottom::TileOpen->value;
     if ($targetTile === "#")
-      return "TILE_WALL";
+      return PostGameActionResponsePayloadMapStateItemBottom::TileWall->value;
     if ($targetTile === "%")
-      return "TILE_OPEN_OUT";
-    return "TILE_OPEN";
+      return PostGameActionResponsePayloadMapStateItemBottom::TileOpenOut->value;
+    return PostGameActionResponsePayloadMapStateItemBottom::TileOpen->value;
   }
 
   private function itemToItemDto(
