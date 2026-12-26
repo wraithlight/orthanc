@@ -26,7 +26,7 @@ class ActionsManager
   ): void {
     switch ($action) {
       case PostGameActionRequestAction::Move: {
-        $enum = MovementDirection::tryFrom($target);
+        $enum = PostGameActionRequestPayloadVariant2::tryFrom($target);
         $enum && $this->handleMovement($enum);
         break;
       }
@@ -43,7 +43,7 @@ class ActionsManager
       }
       default: {
         http_response_code(400);
-        header('Content-Type: application/json');
+        header(HeaderNames::ContentType->value . ': ' . ContentTypeValues::ApplicationJson->value);
         echo json_encode([
           'errorCode' => ErrorCode::ERROR_0001,
         ]);
@@ -64,7 +64,7 @@ class ActionsManager
       return $actions;
     }
     $playerTile = $tiles[(int) floor(count($tiles) / 2)];
-    $visibleNpcs = array_values(array_filter(array_map(fn($m) => $m['occupiedBy'], $tiles), fn($m) => isset($m) && $m->key !== "CHARACTER"));
+    $visibleNpcs = array_values(array_filter(array_map(fn($m) => $m['occupiedBy'], $tiles), fn($m) => isset($m) && $m->key !== PostGameActionResponsePayloadMapStateItemOccupiedByKey::Character->value));
 
     $canFight = count($visibleNpcs) === 1;
     $canRun = $canFight && $this->_playerLocationService->isPreviousAndCurrentSame();
@@ -73,10 +73,10 @@ class ActionsManager
     $canPickup = !empty($playerTile["containsItems"]);
     $canRetire = $gameState === GameState::Running;
 
-    $canMoveNorth = $playerTile["top"] === "TILE_OPEN";
-    $canMoveEast = $playerTile["right"] === "TILE_OPEN";
-    $canMoveSouth = $playerTile["bottom"] === "TILE_OPEN";
-    $canMoveWest = $playerTile["left"] === "TILE_OPEN";
+    $canMoveNorth = $playerTile["top"] === PostGameActionResponsePayloadMapStateItemTop::TileOpen->value;
+    $canMoveEast = $playerTile["right"] === PostGameActionResponsePayloadMapStateItemRight::TileOpen->value;
+    $canMoveSouth = $playerTile["bottom"] === PostGameActionResponsePayloadMapStateItemBottom::TileOpen->value;
+    $canMoveWest = $playerTile["left"] === PostGameActionResponsePayloadMapStateItemLeft::TileOpen->value;
 
     // TODO: The NPCs cannot be next to each other!
     if (count($visibleNpcs) === 1) {
@@ -89,21 +89,21 @@ class ActionsManager
         if ($item->canPickup) {
           array_push($actions, [
             "label" => $item->pickupLabel,
-            "key" => "PICKUP",
+            "key" => PostGameActionResponsePayloadPossibleActionsItemKey::Pickup->value,
             "payload" => $item->id
           ]);
         }
       }
     }
 
-    $canRun && array_push($actions, ["label" => "[R]un", "key" => "RUN", "payload" => null]);
-    $canFight && array_push($actions, ["label" => "[F]ight", "key" => "FIGHT", "payload" => null]);
-    $canMove && $canMoveNorth && array_push($actions, ["label" => "[↑] North", "key" => "MOVE", "payload" => MovementDirection::North->value]);
-    $canMove && $canMoveEast && array_push($actions, ["label" => "[→] East", "key" => "MOVE", "payload" => MovementDirection::East->value]);
-    $canMove && $canMoveSouth && array_push($actions, ["label" => "[↓] South", "key" => "MOVE", "payload" => MovementDirection::South->value]);
-    $canMove && $canMoveWest && array_push($actions, ["label" => "[←] West", "key" => "MOVE", "payload" => MovementDirection::West->value]);
-    $canCast && array_push($actions, ["label" => "[C]ast a spell", "key" => "CAST_SPELL", "payload" => null]);
-    $canRetire && array_push($actions, ["label" => "[R]etire", "key" => "EVENT_RETIRE", "payload" => null]);
+    $canRun && array_push($actions, ["label" => "[R]un", "key" => PostGameActionResponsePayloadPossibleActionsItemKey::Run->value, "payload" => null]);
+    $canFight && array_push($actions, ["label" => "[F]ight", "key" => PostGameActionResponsePayloadPossibleActionsItemKey::Fight->value, "payload" => null]);
+    $canMove && $canMoveNorth && array_push($actions, ["label" => "[↑] North", "key" => PostGameActionResponsePayloadPossibleActionsItemKey::Move->value, "payload" => PostGameActionRequestPayloadVariant2::North->value]);
+    $canMove && $canMoveEast && array_push($actions, ["label" => "[→] East", "key" => PostGameActionResponsePayloadPossibleActionsItemKey::Move->value, "payload" => PostGameActionRequestPayloadVariant2::East->value]);
+    $canMove && $canMoveSouth && array_push($actions, ["label" => "[↓] South", "key" => PostGameActionResponsePayloadPossibleActionsItemKey::Move->value, "payload" => PostGameActionRequestPayloadVariant2::South->value]);
+    $canMove && $canMoveWest && array_push($actions, ["label" => "[←] West", "key" => PostGameActionResponsePayloadPossibleActionsItemKey::Move->value, "payload" => PostGameActionRequestPayloadVariant2::West->value]);
+    $canCast && array_push($actions, ["label" => "[C]ast a spell", "key" => PostGameActionResponsePayloadPossibleActionsItemKey::CastSpell->value, "payload" => null]);
+    $canRetire && array_push($actions, ["label" => "[R]etire", "key" => PostGameActionResponsePayloadPossibleActionsItemKey::EventRetire->value, "payload" => null]);
 
     return $actions;
   }
@@ -126,13 +126,13 @@ class ActionsManager
     return false;
   }
 
-  private function handleMovement(MovementDirection $target): void
+  private function handleMovement(PostGameActionRequestPayloadVariant2 $target): void
   {
     match ($target) {
-      MovementDirection::North => $this->_playerLocationService->movePlayerNorth(),
-      MovementDirection::South => $this->_playerLocationService->movePlayerSouth(),
-      MovementDirection::East => $this->_playerLocationService->movePlayerEast(),
-      MovementDirection::West => $this->_playerLocationService->movePlayerWest(),
+      PostGameActionRequestPayloadVariant2::North => $this->_playerLocationService->movePlayerNorth(),
+      PostGameActionRequestPayloadVariant2::South => $this->_playerLocationService->movePlayerSouth(),
+      PostGameActionRequestPayloadVariant2::East => $this->_playerLocationService->movePlayerEast(),
+      PostGameActionRequestPayloadVariant2::West => $this->_playerLocationService->movePlayerWest(),
     };
     $this->_userInteractionsService->incrementMoves();
   }
@@ -158,26 +158,26 @@ class ActionsManager
     $currentGold = $this->_stateService->getCharacterStatsMoney();
     $this->_stateService->setCharacterStatsMoney($currentGold + $currentItem->wealth);
 
-    if ($currentItem->key === "ITEM_ORB") {
+    if ($currentItem->key === PostGameActionResponsePayloadEndgameItemsItemKey::ItemOrb->value) {
       $this->_stateService->setHasOrb(true);
     }
-    if ($currentItem->key === "ITEM_GRAIL") {
+    if ($currentItem->key === PostGameActionResponsePayloadEndgameItemsItemKey::ItemGrail->value) {
       $this->_stateService->setHasGrail(true);
     }
 
-    if ($currentItem->key === "ITEM_CHEST_SWORD") {
+    if ($currentItem->key === PostGameActionRequestPayloadVariant2::ItemChestSword->value) {
       $this->_stateService->setEquipmentSword("EPIC");
     }
-    if ($currentItem->key === "ITEM_CHEST_SHIELD") {
+    if ($currentItem->key === PostGameActionRequestPayloadVariant2::ItemChestShield->value) {
       $this->_stateService->setEquipmentShield("EPIC");
     }
-    if ($currentItem->key === "ITEM_CHEST_ARMOR") {
+    if ($currentItem->key === PostGameActionRequestPayloadVariant2::ItemChestArmor->value) {
       $this->_stateService->setEquipmentArmor("EPIC");
     }
-    if ($currentItem->key === "ITEM_CHEST_BOW") {
+    if ($currentItem->key === PostGameActionRequestPayloadVariant2::ItemChestBow->value) {
       $this->_stateService->setEquipmentBow("EPIC");
     }
 
-    $this->_feedbackEventsService->addEvent("ITEM_PICKUP", $currentItem->pickedupLabel);
+    $this->_feedbackEventsService->addEvent(PostGameActionResponsePayloadEventsItemKey::ItemPickup->value, $currentItem->pickedupLabel);
   }
 }
