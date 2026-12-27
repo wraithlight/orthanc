@@ -364,13 +364,16 @@ class GameController
     return PostGameActionResponsePayloadMapStateItemBottom::TileOpen->value;
   }
 
+  /**
+   * @return PostGameActionResponsePayloadMapStateItemContainsItemsItem[] $items
+   */
   private function itemToItemDto(
     array $items
   ): array {
-    return array_map(fn($m) => (object) [
-      "id" => $m->id,
-      "iconName" => $m->iconName,
-    ], $items);
+    return array_map(fn($m) => PostGameActionResponsePayloadMapStateItemContainsItemsItem::withPayload(
+      $m->iconName,
+      $m->id
+    ), $items);
   }
 
   private function getNPCsOnTile($x, $y): ?NPC
