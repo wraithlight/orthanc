@@ -1,0 +1,69 @@
+services:
+  orthanc-server-dev:
+    container_name: orthanc-server-dev
+    build:
+      context: .
+      dockerfile: Dockerfile.be-server.dev
+    image: orthanc-server-dev
+    ports:
+      - "3100:80"
+    volumes:
+      - ./src-server/src:/var/www/html
+      - ./src-localization:/var/www/data
+      - ./src-config:/var/www/orthanc-config-files
+      - ./version.json:/var/www/orthanc-version-files/version.json
+      - ./src-server/game-data:/var/www/game-data
+      - ./docs-api:/var/www/docs-api
+    env_file:
+      - .env.dev
+    networks:
+      - orthanc-internal
+    depends_on:
+      orthanc-db:
+        condition: service_healthy
+
+  orthanc-db:
+    container_name: orthanc-db
+    build:
+      context: ./src-database
+      dockerfile: ../Dockerfile.db
+    image: orthanc-db
+    environment:
+      MYSQL_DATABASE: ORTHANC
+      MYSQL_ROOT_PASSWORD: orthanc-db-password
+      MYSQL_USER: orthanc-db-user
+      MYSQL_PASSWORD: orthanc-db-password
+    restart: unless-stopped
+    ports:
+      - "9000:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - orthanc-internal
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p=orthanc-db-password"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: orthanc-phpmyadmin
+    profiles:
+      - tools
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: orthanc-db
+      PMA_PORT: 3306
+    networks:
+      - orthanc-internal
+
+volumes:
+  mysql-data:
+
+networks:
+  orthanc-internal:
+    external: true
+    name: ORTHANC_Internal
