@@ -24,8 +24,7 @@ class LoginController
     $sessionService->setGameMode($gameMode);
     $this->_chatManager->addMember($id);
 
-    $result = new PostLoginGuestResponsePayload();
-    $result->username = $username;
+    $result = PostLoginGuestResponsePayload::withPayload($username);
     echo json_encode(createSuccessResponse($result));
   }
 
