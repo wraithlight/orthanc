@@ -29,15 +29,8 @@ class CharacterCreationController
     $stateService->setPlayerConstitution($con);
     $playerService->setMaxHits($hits);
 
-    $stats = new PostGenerateCharacterResponsePayloadStats();
-    $stats->str = $str;
-    $stats->int = $int;
-    $stats->dex = $dex;
-    $stats->con = $con;
-
-    $result = new PostGenerateCharacterResponsePayload();
-    $result->maxHits = $hits;
-    $result->stats = $stats;
+    $stats = PostGenerateCharacterResponsePayloadStats::withPayload($con, $dex, $int, $str);
+    $result = PostGenerateCharacterResponsePayload::withPayload($hits, $stats);
 
     echo json_encode(createSuccessResponse($result));
   }
