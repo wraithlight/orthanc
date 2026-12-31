@@ -73,8 +73,8 @@ class ItemsOnMapManager
       array_push(
         $itemsOnMap,
         createItem(
-          "ITEM_ORB",
-          "item_orb",
+          PostGameActionResponsePayloadEndgameItemsItemKey::ItemOrb->value,
+          PostGameActionResponsePayloadEndgameItemsItemIconName::ItemOrb->value,
           1,
           0,
           1 * self::ORB_WEIGHT,
@@ -104,8 +104,8 @@ class ItemsOnMapManager
       array_push(
         $itemsOnMap,
         createItem(
-          "ITEM_GRAIL",
-          "item_grail",
+          PostGameActionResponsePayloadEndgameItemsItemKey::ItemGrail->value,
+          PostGameActionResponsePayloadEndgameItemsItemIconName::ItemGrail->value,
           1,
           0,
           1 * self::GRAIL_WEIGHT,
@@ -164,8 +164,8 @@ class ItemsOnMapManager
       array_push(
         $itemsOnMap,
         createItem(
-          "ITEM_GOLD",
-          "item_gold",
+          PostGameActionRequestPayloadVariant2::ItemGold->value,
+          PostGameActionResponsePayloadMapStateItemContainsItemsItemIconName::ItemGold->value,
           $amount,
           $amount,
           $amount * self::GOLD_WEIGHT,
@@ -188,7 +188,7 @@ class ItemsOnMapManager
       array_push(
         $itemsOnMap,
         createItem(
-          "ITEM_CHEST_GOLD",
+          PostGameActionRequestPayloadVariant2::ItemChestGold->value,
           "item_chest",
           $amount,
           $amount,
@@ -208,22 +208,22 @@ class ItemsOnMapManager
   private function getItemsInChest(): array {
     return [
       [
-        "key" => "ITEM_CHEST_SWORD",
+        "key" => PostGameActionRequestPayloadVariant2::ItemChestSword->value,
         "weight" => self::WEIGHT_SWORD,
         "pickedupLabel" => "You picked up a sword from the chest."
       ],
       [
-        "key" => "ITEM_CHEST_SHIELD",
+        "key" => PostGameActionRequestPayloadVariant2::ItemChestShield->value,
         "weight" => self::WEIGHT_SHIELD,
         "pickedupLabel" => "You picked up a shield from the chest."
       ],
       [
-        "key" => "ITEM_CHEST_ARMOR",
+        "key" => PostGameActionRequestPayloadVariant2::ItemChestArmor->value,
         "weight" => self::WEIGHT_ARMOR,
         "pickedupLabel" => "You picked up an armor from the chest."
       ],
       [
-        "key" => "ITEM_CHEST_BOW",
+        "key" => PostGameActionRequestPayloadVariant2::ItemChestBow->value,
         "weight" => self::WEIGHT_BOW,
         "pickedupLabel" => "You picked up a bow from the chest."
       ],

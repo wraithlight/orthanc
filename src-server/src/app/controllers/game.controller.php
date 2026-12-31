@@ -154,7 +154,10 @@ class GameController
 
         if (!$tile->visited) {
           $minimapState[$y][$x] = PostGameActionResponsePayloadMinimapStateItemItem::Unknown;
-        } elseif ($tile->tileChar === "%" || $tile->tileChar === ".") {
+          continue;
+        }
+
+        if ($tile->tileChar === "%" || $tile->tileChar === ".") {
           $minimapState[$y][$x] = PostGameActionResponsePayloadMinimapStateItemItem::Empty;
         } else {
           $minimapState[$y][$x] = PostGameActionResponsePayloadMinimapStateItemItem::Wall;
@@ -167,132 +170,134 @@ class GameController
 
     $mapSize = min($mapHeight, $mapWidth);
 
-    $mapSizeResult = new PostGameActionResponsePayloadMapSize();
-    $mapSizeResult->width = $mapSize;
-    $mapSizeResult->height = $mapSize;
+    $mapSizeResult = PostGameActionResponsePayloadMapSize::withPayload($mapSize, $mapSize);
 
-    $characterResult = new PostGameActionResponsePayloadCharacter();
-    $characterResult->dexterity = $stateService->getPlayerDexterity();
-    $characterResult->intelligence = $stateService->getPlayerIntelligence();
-    $characterResult->strength = $stateService->getPlayerStrength();
-    $characterResult->constitution = $stateService->getPlayerConstitution();
+    $characterResult = PostGameActionResponsePayloadCharacter::withPayload(
+      $stateService->getPlayerDexterity(),
+      $stateService->getPlayerIntelligence(),
+      $stateService->getPlayerStrength(),
+      $stateService->getPlayerConstitution()
+    );
 
-    $equipmentResult = new PostGameActionResponsePayloadEquipment();
-    $equipmentResult->sword = PostGameActionResponsePayloadEquipmentSword::from($stateService->getEquipmentSword());
-    $equipmentResult->shield = PostGameActionResponsePayloadEquipmentShield::from($stateService->getEquipmentShield());
-    $equipmentResult->armor = PostGameActionResponsePayloadEquipmentArmor::from($stateService->getEquipmentArmor());
-    $equipmentResult->arrows = $stateService->getEquipmentArrows();
-    $equipmentResult->bow = PostGameActionResponsePayloadEquipmentBow::from($stateService->getEquipmentBow());
+    $equipmentResult = PostGameActionResponsePayloadEquipment::withPayload(
+      PostGameActionResponsePayloadEquipmentArmor::from($stateService->getEquipmentArmor()),
+      $stateService->getEquipmentArrows(),
+      PostGameActionResponsePayloadEquipmentBow::from($stateService->getEquipmentBow()),
+      PostGameActionResponsePayloadEquipmentShield::from($stateService->getEquipmentShield()),
+      PostGameActionResponsePayloadEquipmentSword::from($stateService->getEquipmentSword())
+    );
 
-    $spellUnitsResult = new PostGameActionResponsePayloadStatisticsSpellUnits();
-    $spellUnitsResult->current = $playerService->getCurrentSpellUnits();
-    $spellUnitsResult->maximum = $levelService->getMaxSpellUnits();
+    $spellUnitsResult = PostGameActionResponsePayloadStatisticsSpellUnits::withPayload(
+      $playerService->getCurrentSpellUnits(),
+      $levelService->getMaxSpellUnits()
+    );
 
-    $statisticsResult = new PostGameActionResponsePayloadStatistics();
-    $statisticsResult->experience = $levelService->getCurrentXp();
-    $statisticsResult->money = $stateService->getCharacterStatsMoney();
-    $statisticsResult->nextLevelInXp = $levelService->getXpForNextLevel();
-    $statisticsResult->weight = $stateService->getCharacterStatsWeight();
-    $statisticsResult->playerLevel = $levelService->getLevel();
-    $statisticsResult->spellUnits = $spellUnitsResult;
-    $statisticsResult->xpPercentageFromKills = $levelService->getXpPercentageFromKills();
+    $statisticsResult = PostGameActionResponsePayloadStatistics::withPayload(
+      $levelService->getCurrentXp(),
+      $stateService->getCharacterStatsMoney(),
+      $levelService->getXpForNextLevel(),
+      $levelService->getLevel(),
+      $spellUnitsResult,
+      $stateService->getCharacterStatsWeight(),
+      $levelService->getXpPercentageFromKills()
+    );
 
     $eventsResult = array_map(function($event) {
-      $item = new PostGameActionResponsePayloadEventsItem();
-      $item->key = PostGameActionResponsePayloadEventsItemKey::from($event->key);
-      $item->label = $event->label;
-      return $item;
+      return PostGameActionResponsePayloadEventsItem::withPayload(
+        PostGameActionResponsePayloadEventsItemKey::from($event->key),
+        $event->label
+      );
     }, $this->getEvents(($tiles)));
 
     $activeSpellsResult = array_map(function($spell) {
-      $item = new PostGameActionResponsePayloadActiveSpellsItem();
-      $item->key = $spell->key;
-      $item->label = $spell->label;
-      $item->remaining = $spell->remaining;
-      return $item;
+      return PostGameActionResponsePayloadActiveSpellsItem::withPayload(
+        $spell->key,
+        $spell->label,
+        $spell->remaining
+      );
     }, $stateService->getCharacterSpellsOn());
 
     $possibleActionsResult = array_map(function($action) {
-      $item = new PostGameActionResponsePayloadPossibleActionsItem();
-      $item->key = PostGameActionResponsePayloadPossibleActionsItemKey::from($action['key']);
-      $item->label = $action['label'];
-      $item->payload = $action['payload'] ?? '';
-      return $item;
+      return PostGameActionResponsePayloadPossibleActionsItem::withPayload(
+        PostGameActionResponsePayloadPossibleActionsItemKey::from($action['key']),
+        $action['label'],
+        $action['payload'] ?? ''
+      );
     }, $this->_actionsManager->getPossibleActions($tiles, $gameState));
 
-    $availableSpell1Result = new PostGameActionResponsePayloadAvailableSpellsLevel1();
-    $availableSpell1Result->displayName = "Levitation";
-    $availableSpell1ResultAction = new PostGameActionResponsePayloadAvailableSpellsLevel1Action();
-    $availableSpell1ResultAction->key = PostGameActionResponsePayloadAvailableSpellsLevel1ActionKey::Cast;
-    $availableSpell1ResultAction->payload = "b77cc1a0-91ec-4d64-bb6d-21717737ea3c";
-    $availableSpell1Result->action = $availableSpell1ResultAction;
+    $availableSpell1Result = PostGameActionResponsePayloadAvailableSpellsLevel1::withPayload(
+      PostGameActionResponsePayloadAvailableSpellsLevel1Action::withPayload(
+        PostGameActionResponsePayloadAvailableSpellsLevel1ActionKey::Cast,
+        "b77cc1a0-91ec-4d64-bb6d-21717737ea3c"
+      ),
+      "Levitation",
+    );
 
-    $availableSpell2Result = new PostGameActionResponsePayloadAvailableSpellsLevel2();
-    $availableSpell2Result->displayName = "Invisibility";
-    $availableSpell2ResultAction = new PostGameActionResponsePayloadAvailableSpellsLevel2Action();
-    $availableSpell2ResultAction->key = PostGameActionResponsePayloadAvailableSpellsLevel2ActionKey::Cast;
-    $availableSpell2ResultAction->payload = "9b3ea5f2-e43b-44d0-83f3-e2d97dfff065c";
-    $availableSpell2Result->action = $availableSpell2ResultAction;
+    $availableSpell2Result = PostGameActionResponsePayloadAvailableSpellsLevel2::withPayload(
+      PostGameActionResponsePayloadAvailableSpellsLevel2Action::withPayload(
+        PostGameActionResponsePayloadAvailableSpellsLevel2ActionKey::Cast,
+        "9b3ea5f2-e43b-44d0-83f3-e2d97dfff065c"
+      ),
+      "Invisibility"
+    );
 
-    $availableSpell3Result = new PostGameActionResponsePayloadAvailableSpellsLevel3();
-    $availableSpell3Result->displayName = "Immortality";
-    $availableSpell3ResultAction = new PostGameActionResponsePayloadAvailableSpellsLevel3Action();
-    $availableSpell3ResultAction->key = PostGameActionResponsePayloadAvailableSpellsLevel3ActionKey::Cast;
-    $availableSpell3ResultAction->payload = "bdf61c73-d9e3-41e2-b05d-4433caf2e650";
-    $availableSpell3Result->action = $availableSpell3ResultAction;
+    $availableSpell3Result = PostGameActionResponsePayloadAvailableSpellsLevel3::withPayload(
+      PostGameActionResponsePayloadAvailableSpellsLevel3Action::withPayload(
+        PostGameActionResponsePayloadAvailableSpellsLevel3ActionKey::Cast,
+        "bdf61c73-d9e3-41e2-b05d-4433caf2e650"
+      ),
+      "Immortality"
+    );
 
-    $availableSpell4Result = new PostGameActionResponsePayloadAvailableSpellsLevel4();
-    $availableSpell4Result->displayName = "Teleportation";
-    $availableSpell4ResultAction = new PostGameActionResponsePayloadAvailableSpellsLevel4Action();
-    $availableSpell4ResultAction->key = PostGameActionResponsePayloadAvailableSpellsLevel4ActionKey::Cast;
-    $availableSpell4ResultAction->payload = "a012e1e0-59ad-4f0c-b230-d911d91086cd";
-    $availableSpell4Result->action = $availableSpell4ResultAction;
+    $availableSpell4Result = PostGameActionResponsePayloadAvailableSpellsLevel4::withPayload(
+      PostGameActionResponsePayloadAvailableSpellsLevel4Action::withPayload(
+        PostGameActionResponsePayloadAvailableSpellsLevel4ActionKey::Cast,
+        "a012e1e0-59ad-4f0c-b230-d911d91086cd"
+      ),
+      "Teleportation"
+    );
 
-    $availableSpellsResult = new PostGameActionResponsePayloadAvailableSpells();
-    $availableSpellsResult->level_1 = $availableSpell1Result;
-    $availableSpellsResult->level_2 = $availableSpell2Result;
-    $availableSpellsResult->level_3 = $availableSpell3Result;
-    $availableSpellsResult->level_4 = $availableSpell4Result;
+    $availableSpellsResult = PostGameActionResponsePayloadAvailableSpells::withPayload(
+      $availableSpell1Result,
+      $availableSpell2Result,
+      $availableSpell3Result,
+      $availableSpell4Result
+    );
 
     $mapStateResult = array_map(function ($m) {
-      $item = new PostGameActionResponsePayloadMapStateItem();
-      $item->top = PostGameActionResponsePayloadMapStateItemTop::from($m["top"]);
-      $item->right = PostGameActionResponsePayloadMapStateItemRight::from($m["right"]);
-      $item->bottom = PostGameActionResponsePayloadMapStateItemBottom::from($m["bottom"]);
-      $item->left = PostGameActionResponsePayloadMapStateItemLeft::from($m["left"]);
-      $item->occupiedBy = $this->mapOccupiedBy($m["occupiedBy"]);
-      $item->containsItems = $this->itemToItemDto($m["containsItems"]);
-      return $item;
+      return PostGameActionResponsePayloadMapStateItem::withPayload(
+        PostGameActionResponsePayloadMapStateItemBottom::from($m["bottom"]),
+        $this->itemToItemDto($m["containsItems"]),
+        PostGameActionResponsePayloadMapStateItemLeft::from($m["left"]),
+        $this->mapOccupiedBy($m["occupiedBy"]),
+        PostGameActionResponsePayloadMapStateItemRight::from($m["right"]),
+        PostGameActionResponsePayloadMapStateItemTop::from($m["top"])
+      );
     }, $tiles);
 
-    $result = new PostGameActionResponsePayload();
-    // primitives
-    $result->playerName = $playerName;
-    $result->hits = $playerService->getCurrentHits();
-    $result->maxHits = $playerService->getMaxHits();
-    $result->minimapState = $minimapState;
-    // complex mapped
-    $result->mapSize = $mapSizeResult;
-    $result->character = $characterResult;
-    $result->equipment = $equipmentResult;
-    $result->statistics = $statisticsResult;
-    $result->events = $eventsResult;
-    $result->activeSpells = $activeSpellsResult;
-    $result->possibleActions = $possibleActionsResult;
-    $result->availableSpells = $availableSpellsResult;
-    $result->mapState = $mapStateResult;
-    // callees
-    $result->gameState = $this->mapGameState($gameState);
-    $result->endgameItems = $this->getEndgameItems();
-
+    $result = PostGameActionResponsePayload::withPayload(
+      $activeSpellsResult,
+      $availableSpellsResult,
+      $characterResult,
+      $this->getEndgameItems(),
+      $equipmentResult,
+      $eventsResult,
+      $this->mapGameState($gameState),
+      $playerService->getCurrentHits(),
+      $mapSizeResult,
+      $mapStateResult,
+      $playerService->getMaxHits(),
+      $minimapState,
+      $playerName,
+      $possibleActionsResult,
+      $statisticsResult
+    );
     echo json_encode(createSuccessResponse($result));
   }
 
   private function mapOccupiedBy($occupiedBy): PostGameActionResponsePayloadMapStateItemOccupiedBy | null {
     if (is_null($occupiedBy)) return null;
-    $result = new PostGameActionResponsePayloadMapStateItemOccupiedBy();
-    $result->key = PostGameActionResponsePayloadMapStateItemOccupiedByKey::from($occupiedBy->key);
-    return $result;
+    return PostGameActionResponsePayloadMapStateItemOccupiedBy::withPayload(PostGameActionResponsePayloadMapStateItemOccupiedByKey::from($occupiedBy->key));
   }
 
   private function mapGameState(GameState $gameState): PostGameActionResponsePayloadGameState {
@@ -318,7 +323,7 @@ class GameController
           "right" => $this->getBorderType($maze->getTile($centerX + $x, $centerY + $y), $maze->getTile($centerX + $x + 1, $centerY + $y - 0)),
           "bottom" => $this->getBorderType($maze->getTile($centerX + $x, $centerY + $y), $maze->getTile($centerX + $x - 0, $centerY + $y + 1)),
           "left" => $this->getBorderType($maze->getTile($centerX + $x, $centerY + $y), $maze->getTile($centerX + $x - 1, $centerY + $y - 0)),
-          "occupiedBy" => ($x === 0 && $y === 0) ? (object) ["key" => "CHARACTER"] : $this->getNPCsOnTile($centerX + $x, $centerY + $y),
+          "occupiedBy" => ($x === 0 && $y === 0) ? (object) ["key" => PostGameActionResponsePayloadMapStateItemOccupiedByKey::Character->value] : $this->getNPCsOnTile($centerX + $x, $centerY + $y),
           "containsItems" => $this->getItemsOnTile($centerX + $x, $centerY + $y),
           "x" => $centerX + $x,
           "y" => $centerY + $y
@@ -340,7 +345,7 @@ class GameController
     );
 
     foreach ($visibleItems as $item) {
-      $feedbackEventsService->addEvent("ITEM_SEE", $item->visibleLabel);
+      $feedbackEventsService->addEvent(PostGameActionResponsePayloadEventsItemKey::ItemSee->value, $item->visibleLabel);
     }
 
     return $feedbackEventsService->getEvents();
@@ -351,21 +356,24 @@ class GameController
     $targetTile
   ): string {
     if ($currentTile === "#")
-      return "TILE_OPEN";
+      return PostGameActionResponsePayloadMapStateItemBottom::TileOpen->value;
     if ($targetTile === "#")
-      return "TILE_WALL";
+      return PostGameActionResponsePayloadMapStateItemBottom::TileWall->value;
     if ($targetTile === "%")
-      return "TILE_OPEN_OUT";
-    return "TILE_OPEN";
+      return PostGameActionResponsePayloadMapStateItemBottom::TileOpenOut->value;
+    return PostGameActionResponsePayloadMapStateItemBottom::TileOpen->value;
   }
 
+  /**
+   * @return PostGameActionResponsePayloadMapStateItemContainsItemsItem[] $items
+   */
   private function itemToItemDto(
     array $items
   ): array {
-    return array_map(fn($m) => (object) [
-      "id" => $m->id,
-      "iconName" => $m->iconName,
-    ], $items);
+    return array_map(fn($m) => PostGameActionResponsePayloadMapStateItemContainsItemsItem::withPayload(
+      $m->iconName,
+      $m->id
+    ), $items);
   }
 
   private function getNPCsOnTile($x, $y): ?NPC
@@ -436,16 +444,18 @@ class GameController
     $hasGrail = $stateService->getHasGrail();
 
     if ($hasOrb) {
-      $orbItem = new PostGameActionResponsePayloadEndgameItemsItem();
-      $orbItem->key = PostGameActionResponsePayloadEndgameItemsItemKey::ItemOrb;
-      $orbItem->iconName = PostGameActionResponsePayloadEndgameItemsItemIconName::ItemOrb;
+      $orbItem = PostGameActionResponsePayloadEndgameItemsItem::withPayload(
+        PostGameActionResponsePayloadEndgameItemsItemIconName::ItemOrb,
+        PostGameActionResponsePayloadEndgameItemsItemKey::ItemOrb
+      );
       array_push($endgameItems, $orbItem);
     }
 
     if ($hasGrail) {
-      $grailItem = new PostGameActionResponsePayloadEndgameItemsItem();
-      $grailItem->key = PostGameActionResponsePayloadEndgameItemsItemKey::ItemGrail;
-      $grailItem->iconName = PostGameActionResponsePayloadEndgameItemsItemIconName::ItemGrail;
+      $grailItem = PostGameActionResponsePayloadEndgameItemsItem::withPayload(
+        PostGameActionResponsePayloadEndgameItemsItemIconName::ItemGrail,
+        PostGameActionResponsePayloadEndgameItemsItemKey::ItemGrail
+      );
       array_push($endgameItems, $grailItem);
     }
 

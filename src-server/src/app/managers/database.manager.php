@@ -16,22 +16,16 @@ class DatabaseManager
 
   public function deploy(): PostDatabaseDeployResponsePayload
   {
-    $result = new PostDatabaseDeployResponsePayload();
-
     $sql = $this->deployFileService->getDeploySQL();
     $this->databaseService->runSql($sql);
     $latestMigrationBatch = $this->migrationBatchService->getLatestMigrationBatch();
 
-    $result->currentVersion = $latestMigrationBatch ? $latestMigrationBatch->toVersion : null;
-    
-    return $result;
+    return PostDatabaseDeployResponsePayload::withPayload($latestMigrationBatch ? $latestMigrationBatch->toVersion : null);
   }
 
   // TODO: Move to MigrationManager
   public function migrate(string $targetVersion): PostDatabaseMigrateResponsePayload
   {
-    $result = new PostDatabaseMigrateResponsePayload();
-    $result->currentVersion = $targetVersion;
-    return $result;
+    return PostDatabaseMigrateResponsePayload::withPayload($targetVersion);
   }
 }

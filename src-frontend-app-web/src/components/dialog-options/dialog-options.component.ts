@@ -1,8 +1,15 @@
 import { Observable, observable, subscribable, Subscribable, unwrap } from "knockout";
 import { isNil } from "../../framework";
+import { readFromConfigState } from "../../state";
 
 interface OrthancOptionsDialogComponentProps {
   closeSubscription: Subscribable;
+}
+
+interface Path {
+  label: string;
+  key: string;
+  selector: string;
 }
 
 const createKey = (label: string) => {
@@ -14,17 +21,14 @@ const createSelector = (label: string) => {
   return `orthanc-dialog-options-${key}`;
 }
 
-const createPath = (label: string) => ({
+const createPath = (label: string): Path => ({
   label: label,
   key: createKey(label),
   selector: createSelector(label)
 });
 
 export class OrthancOptionsDialogComponent implements OrthancOptionsDialogComponentProps {
-  public readonly items = [
-    createPath("Language"),
-    createPath("Game Mode")
-  ];
+  public readonly items: Path[] = [];
   public readonly activeItem = observable(this.items[0]);
   public readonly saveSubscription = new subscribable();
 
@@ -33,6 +37,11 @@ export class OrthancOptionsDialogComponent implements OrthancOptionsDialogCompon
   constructor(params: Observable<OrthancOptionsDialogComponentProps>) {
     const uParams = unwrap(params);
     this.closeSubscription = uParams.closeSubscription;
+    const isLanguageSelectorEnabled = readFromConfigState(m => m.featureStates.loginScreenLanguageSwitchEnabled.value === "ENABLED", false);
+    if (isLanguageSelectorEnabled) {
+      this.items.push(createPath("Language"));
+    }
+    this.items.push(createPath("Game Mode"));
   }
 
   public onMenuItemClick(key: string): void {

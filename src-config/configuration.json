@@ -10,9 +10,7 @@
   },
   "common": {
     "availableLocales": [
-      "en",
-      "hu",
-      "hr"
+      "en"
     ],
     "featureStates": {
       "applicationDefaultLanguageDefault": {
@@ -20,7 +18,7 @@
         "type": "VALUE"
       },
       "loginScreenLanguageSwitchEnabled": {
-        "value": "ENABLED",
+        "value": "DISABLED",
         "type": "FLAG"
       },
       "loginScreenLanguageSwitchDefault": {
