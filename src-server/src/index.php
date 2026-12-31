@@ -8,7 +8,6 @@ require_once("./phpapi/api.php");
 
 // TODO: Move these to `domain` folder. (domain/enum).
 require_once("./app/enums/game-state.enum.php");
-require_once("./app/enums/movement-direction.enum.php");
 
 // TODO: Cleanup range start.
 
@@ -45,6 +44,7 @@ require_once("./app/dal-generated/headers/names/header-names.enum.php");
 require_once("./app/dal-generated/headers/values/header-values-x-orthanc-device.enum.php");
 require_once("./app/dal-generated/headers/values/header-values-accept.enum.php");
 require_once("./app/dal-generated/headers/values/header-values-x-orthanc-device.enum.php");
+require_once("./app/dal-generated/headers/values/header-values-content-type.enum.php");
 
 require_once("./app/api-guard/is-header-valid.php");
 require_once("./app/api-guard/get-header-value.php");
