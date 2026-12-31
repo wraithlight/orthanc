@@ -26,6 +26,10 @@ class MigrationBatchRepository extends BaseRepository {
     return $this->find(['endStatus' => null], ['createdAt' => 'DESC']);
   }
 
+  public function findLatestMigrationSuccessfulBatch(): ?MigrationBatchDbo {
+    return $this->find(['endStatus' => MigrationBatchEndStatus::SUCCESS], ['createdAt' => 'DESC']);
+  }
+
   /**
    * @return : MigrationBatchDbo[]
    */

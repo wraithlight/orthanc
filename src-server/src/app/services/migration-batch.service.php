@@ -34,6 +34,10 @@ class MigrationBatchService {
     return $this->_migrationBatchRepository->findLatestMigrationBatch();
   }
 
+  public function getLatestMigrationSuccessfulBatch(): ?MigrationBatchDbo {
+    return $this->_migrationBatchRepository->findLatestMigrationSuccessfulBatch();
+  }
+
   /**
    * @return MigrationBatchDbo[]
    */
@@ -50,6 +54,18 @@ class MigrationBatchService {
   public function markMigrationBatchAsSucceeded(string $id): MigrationBatchDbo {
     $migrationBatch = $this->_migrationBatchRepository->findMigrationBatchById($id);
     $migrationBatch->endStatus = MigrationBatchEndStatus::SUCCESS;
+    return $this->_migrationBatchRepository->updateMigrationBatch($id, $migrationBatch);
+  }
+
+  public function markMigrationBatchAsRollbackFailed(string $id): MigrationBatchDbo {
+    $migrationBatch = $this->_migrationBatchRepository->findMigrationBatchById($id);
+    $migrationBatch->endStatus = MigrationBatchEndStatus::ROLLBACK_FAIL;
+    return $this->_migrationBatchRepository->updateMigrationBatch($id, $migrationBatch);
+  }
+
+  public function markMigrationBatchAsRollbackSucceeded(string $id): MigrationBatchDbo {
+    $migrationBatch = $this->_migrationBatchRepository->findMigrationBatchById($id);
+    $migrationBatch->endStatus = MigrationBatchEndStatus::ROLLBACK_SUCCESS;
     return $this->_migrationBatchRepository->updateMigrationBatch($id, $migrationBatch);
   }
 
