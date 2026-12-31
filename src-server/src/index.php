@@ -44,6 +44,7 @@ require_once("./app/dal-generated/headers/names/header-names.enum.php");
 require_once("./app/dal-generated/headers/values/header-values-x-orthanc-device.enum.php");
 require_once("./app/dal-generated/headers/values/header-values-accept.enum.php");
 require_once("./app/dal-generated/headers/values/header-values-x-orthanc-device.enum.php");
+require_once("./app/dal-generated/headers/values/header-values-content-type.enum.php");
 
 require_once("./app/api-guard/is-header-valid.php");
 require_once("./app/api-guard/get-header-value.php");
